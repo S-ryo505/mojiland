@@ -1,0 +1,91 @@
+name: build-apk
+# main に push されるたびに、声を作って APK を作り、Releases に置く
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CHILD_NAME: ${{ secrets.CHILD_NAME }}
+      VOICE_ID: ${{ vars.VOICE_ID }}
+      VOICE_SPEED: ${{ vars.VOICE_SPEED }}
+      VOICE_PITCH: ${{ vars.VOICE_PITCH }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start VOICEVOX engine
+        continue-on-error: true
+        run: docker run -d --name voicevox -p 50021:50021 voicevox/voicevox_engine:cpu-latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Child's name (from the CHILD_NAME secret, never stored in the repo)
+        run: node -e "require('fs').writeFileSync('www/config.js','window.APP_NAME='+JSON.stringify(process.env.CHILD_NAME||'')+';\n')"
+
+      - name: Make the voice files
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          node -e "globalThis.APP_NAME=process.env.CHILD_NAME||'';console.log(JSON.stringify(require('./www/content.js').allLines()))" > lines.json
+          python3 tools/gen_voice.py lines.json www/voice
+
+      - name: Cut the rounded font down to the letters the app uses
+        continue-on-error: true
+        run: |
+          pip install -q fonttools brotli
+          curl -fsSL -o mpr.ttf https://github.com/google/fonts/raw/main/ofl/mplusrounded1c/MPLUSRounded1c-Black.ttf
+          python3 tools/chars.py > chars.txt
+          mkdir -p www/fonts
+          pyftsubset mpr.ttf --text-file=chars.txt --flavor=woff2 --output-file=www/fonts/mpr-900.woff2
+
+      - name: Put the app into the APK assets
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp -r www android/app/src/main/assets/www
+          python3 tools/wrap.py www/index.html android/app/src/main/assets/www/index.html
+          du -sh android/app/src/main/assets/www
+          ls android/app/src/main/assets/www/voice | head -3 || echo "no voice files: the tablet's own speech will be used"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Android SDK
+        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Signing key (encrypted in the repo; the KEYSTORE_PASS secret unlocks it)
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KEYSTORE_PASS" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/app/family.keystore.enc -out android/app/family.keystore -pass env:KEYSTORE_PASS
+          else
+            echo "::warning::KEYSTORE_PASS secret is not set: using a one-off key, so this APK cannot update an earlier install"
+            keytool -genkeypair -keystore android/app/family.keystore -storepass android -keypass android -alias mojiland -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=mojiland"
+          fi
+      - name: Build APK
+        working-directory: android
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f android/app/family.keystore
+      - name: Rename
+        run: cp android/app/build/outputs/apk/release/app-release.apk mojiland.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: もじランド v1.${{ github.run_number }}
+          body: タブレットでこのページを開き、下の mojiland.apk をタップしてインストールしてください（上書きでOK・記録は消えません）。
+          files: mojiland.apk
+          make_latest: true

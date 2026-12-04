@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+android/app/src/main/assets/
+*.apk
+lines.json
+chars.txt
+mpr.ttf
+www/voice/
+www/fonts/
+android/app/*.keystore
+__pycache__/

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- red glazed donut with big eyes; the hole is the mouth -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#62C94F" android:pathData="M18,86 Q54,74 90,86 L90,92 Q54,84 18,92 Z"/>
+    <path android:fillColor="#C46F2C" android:fillType="evenOdd"
+        android:pathData="M54,25 A28,28 0 1,1 53.99,25 Z M54,60 m-8,0 a8,6 0 1,0 16,0 a8,6 0 1,0 -16,0 Z"/>
+    <path android:fillColor="#E93325" android:fillType="evenOdd"
+        android:pathData="M54,24 A27,26 0 1,1 53.99,24 Z M54,59 m-8,0 a8,6 0 1,0 16,0 a8,6 0 1,0 -16,0 Z"/>
+    <path android:fillColor="#FFFDF6" android:pathData="M45,42 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z"/>
+    <path android:fillColor="#FFFDF6" android:pathData="M63,42 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z"/>
+    <path android:fillColor="#2B0603" android:pathData="M45,43 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 Z"/>
+    <path android:fillColor="#2B0603" android:pathData="M63,43 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M44.5,40 m-1.4,0 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M62.5,40 m-1.4,0 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0 Z"/>
+    <path android:fillColor="#2F45E0" android:pathData="M44,72 L52,75 L44,78 Z M64,72 L56,75 L64,78 Z M52,73 h4 v4 h-4 Z"/>
+</vector>
