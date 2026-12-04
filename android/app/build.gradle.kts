@@ -17,7 +17,7 @@ android {
     }
     // always the same key (from the KEYSTORE_B64 / KEYSTORE_PASS secrets), so a new version
     // installs over the old one and keeps the saved progress
-    val pass = System.getenv("KEYSTORE_PASS") ?: "android"
+    val pass = (System.getenv("KEYSTORE_PASS") ?: "").ifEmpty { "android" }
     signingConfigs {
         create("family") {
             storeFile = file("family.keystore")

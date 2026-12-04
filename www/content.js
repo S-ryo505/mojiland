@@ -31,6 +31,7 @@ const ITEMS=[
  {id:'c-black',k:'color',v:'#2a2522',n:'くろ'},{id:'c-choco',k:'color',v:'#5b2f1d',n:'チョコ'},{id:'c-vanilla',k:'color',v:'#fff1dc',n:'バニラ'}
 ];
 
+const ANIMALS=[{n:'くまさん',e:'🐻'},{n:'うさぎさん',e:'🐰'},{n:'ねこさん',e:'🐱'},{n:'いぬさん',e:'🐶'},{n:'ぱんださん',e:'🐼'},{n:'ぺんぎんさん',e:'🐧'}];
 const same=s=>[s,s];
 const L={
  greet:()=>same(`${CHAN}、あそぼ！`),
@@ -58,18 +59,25 @@ const L={
  locked:()=>same('まだ ないしょ。しかけを うごかすと もらえるよ。'),
  sleep:()=>same(`${CHAN}、たくさん あそんだね。ふぁ〜、ねむくなっちゃった。また あしたね。`),
  test:()=>same(`${CHAN}、いっしょに あそぼ！`),
+ balloonAsk:w=>[`「${w.w[0]}」の ふうせんを わってね！`,`${kata(w.w[0])}の ふうせんを わってね！`],
+ balloonDone:()=>same('ぜんぶ わったね！ すごーい！'),
+ hmm:()=>same('あれれ？'),
+ shopAsk:(a,n)=>same(`${a.n}が ドーナツを ${KO[n]} ほしいって！`),
+ shopThanks:a=>same(`${a.n}、ありがとう！ だって。`),
  tile:i=>same(['えずかん！','もじさがし！','かずあそび！','なまえ！','おきがえ！','しかけ！'][i])
 };
 
 // every spoken line, for the build step
 function allLines(){
   const out=new Set(),add=p=>out.add(p[1]);
-  ['greet','homeAsk','oops','kazuAsk','nameIntro','karaIntro','giftIntro','wardAsk','locked','sleep','test'].forEach(k=>add(L[k]()));
+  ['greet','homeAsk','oops','balloonDone','hmm','kazuAsk','nameIntro','karaIntro','giftIntro','wardAsk','locked','sleep','test'].forEach(k=>add(L[k]()));
   if(NAME){add(L.nameDone());add(L.nameRead());}
   CATS.forEach(c=>add(L.catIntro(c)));
   ALL.forEach(w=>{add(L.word(w));add(L.firstOf(w));add(L.pickPic(w));add(L.pickLetter(w));});
   new Set([...ALL.map(w=>w.w).join(''),...NAME]).forEach(c=>{if(/[ぁ-ゖ]/.test(c))add(L.letter(c));});
   for(let i=0;i<4;i++)add(L.praise(i));
+  new Set(ALL.map(w=>w.w[0])).forEach(c=>add(L.balloonAsk({w:c})));
+  ANIMALS.forEach(a=>{add(L.shopThanks(a));for(let n=1;n<=5;n++)add(L.shopAsk(a,n));});
   for(let i=0;i<6;i++)add(L.tile(i));
   for(let n=1;n<=10;n++){add(L.num(n));add(L.total(n));}
   for(let n=3;n<=8;n++)add(L.karaDone(n));
@@ -77,7 +85,7 @@ function allLines(){
   return [...out];
 }
 
-const C={NAME,CHAN,CATS,ALL,NUM,KO,ITEMS,L,kata,allLines};
+const C={NAME,CHAN,CATS,ALL,NUM,KO,ITEMS,ANIMALS,L,kata,allLines};
 root.CONTENT=C;
 if(typeof module!=='undefined')module.exports=C;
 })(typeof window!=='undefined'?window:globalThis);

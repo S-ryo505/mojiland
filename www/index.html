@@ -53,8 +53,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .island{position:relative;width:100%;height:100%}
 .island>svg{position:absolute;inset:0;width:100%;height:100%}
 .spot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px}
-@container v (aspect-ratio<1){.spot{left:var(--px);top:var(--py)}.spot .bub{--s:min(25cqw,17cqh)!important}}
-.spot .bub{--s:min(16cqw,25cqh)}
+@container v (aspect-ratio<1){.spot{left:var(--px);top:var(--py)}.spot .bub{--s:min(25cqw,13.5cqh)!important}}
+.spot .bub{--s:min(14cqw,23cqh)}
 .spot .sign{font-size:max(17px,min(3.4cqw,4.2cqh))}
 .logo{font-weight:900;font-size:clamp(30px,4.6vw,54px);text-align:center;line-height:1.05;margin:0 0 8px}
 .logo span{text-shadow:var(--ring),var(--ring2)}
@@ -111,6 +111,37 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .kq .foot{display:grid;place-items:center;min-height:58px}
 .total span{text-shadow:var(--ring),var(--ring2)}
 .chunky{background:linear-gradient(#ffc04d,#ff9a3c);border:5px solid #fff;border-radius:999px;padding:12px 40px;font-size:30px;color:#fff;box-shadow:0 7px 0 #0003;text-shadow:2px 0 var(--brown),-2px 0 var(--brown),0 2px var(--brown),0 -2px var(--brown)}
+/* balloons */
+.sky{position:relative;height:100%;overflow:hidden;border-radius:26px;background:linear-gradient(#9fdcff,#e6f7ff);container-type:size;touch-action:manipulation}
+.want{position:absolute;left:10px;top:10px;z-index:3;background:#fff;border:5px solid var(--yellow);border-radius:24px;padding:4px 14px;display:flex;align-items:center;gap:6px;box-shadow:0 5px 0 #0002;pointer-events:none}
+.want .em{font-size:min(12cqh,14cqw);line-height:1.1}
+.want .bl{font-size:min(14cqh,16cqw);line-height:1.1;color:var(--red);font-weight:900}
+.got{position:absolute;right:12px;top:10px;z-index:3;font-size:min(9cqh,10cqw);letter-spacing:2px;color:#fff;text-shadow:0 0 0 #0000,2px 2px 0 #0002;pointer-events:none}
+.got i{font-style:normal;color:#ffffffaa}.got i.on{color:#ffcf2e}
+.balloon{position:absolute;left:0;top:0;width:var(--bs);height:calc(var(--bs)*1.45);will-change:transform}
+.balloon .bi{position:absolute;inset:0;transition:transform .3s,opacity .3s}
+.balloon svg{position:absolute;inset:0;width:100%;height:100%}
+.balloon b{position:absolute;left:0;right:0;top:0;height:calc(var(--bs)*.66);display:grid;place-items:center;font-size:calc(var(--bs)*.5);color:#fff;font-weight:900;text-shadow:0 3px 0 #0004}
+.balloon.pop .bi{transform:scale(1.7);opacity:0}
+.balloon.no .bi{animation:wiggle .5s}
+/* donut shop */
+.shop{height:100%;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"cust box" "shelf shelf"}
+@container v (aspect-ratio<1){.shop{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,.75fr) minmax(0,1fr);grid-template-areas:"cust" "box" "shelf"}}
+.cust{grid-area:cust;container-type:size;display:flex;align-items:center;justify-content:center;gap:5cqw;background:#fff4d6;border:5px solid var(--yellow);border-radius:26px}
+.cust .ae{font-size:min(62cqh,38cqw);line-height:1}
+.cust.yay .ae{animation:hop .45s 3}
+@keyframes hop{50%{transform:translateY(-18%)}}
+.order{background:#fff;border:4px solid var(--wood);border-radius:20px;padding:2cqh 4cqw;display:grid;place-items:center;box-shadow:0 5px 0 #0002}
+.order b{font-size:min(42cqh,24cqw);line-height:1;color:var(--red)}
+.order span{font-size:min(9cqh,6cqw);letter-spacing:-.1em}
+.box{grid-area:box;position:relative;container-type:size;background:#ffe6ef;border:6px dashed #ff8fc7;border-radius:26px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2cqmin;padding:8px}
+.box .mini{width:min(44cqh,26cqw);height:min(44cqh,26cqw);animation:pop .35s}
+.box .mini svg{width:100%;height:100%}
+.box .bc{position:absolute;left:12px;top:4px;font-size:min(32cqh,14cqw);font-weight:900;color:var(--red);line-height:1}
+.box .bc span{text-shadow:var(--ring),var(--ring2)}
+.shelf{grid-area:shelf;container-type:size;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));place-items:center;background:linear-gradient(#f6d7b0,#e8bb82);border:6px solid #b97a3f;border-radius:26px;padding:6px}
+.shelf .dnt{width:min(82cqh,15cqw)!important;height:min(82cqh,15cqw)!important}
+@container v (aspect-ratio<1){.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.shelf .dnt{width:min(42cqh,28cqw)!important;height:min(42cqh,28cqw)!important}}
 /* machine */
 .scene{width:100%;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:10px}
 .scene svg{width:100%;height:100%}
@@ -193,7 +224,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <script src="donut.js"></script>
 <script>
 {
-const C=window.CONTENT,{NAME,CHAN,CATS,ALL,ITEMS,L}=C;
+const C=window.CONTENT,{NAME,CHAN,CATS,ALL,ITEMS,ANIMALS,L}=C;
 const GOAL=6,COLORS=['#ff4b5c','#ff9a3c','#ffcf2e','#4fc35a','#3f8cff','#a06bff','#ff6fb5'];
 const store={get(k,d){try{const v=localStorage.getItem('mojiland:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mojiland:'+k,JSON.stringify(v))}catch(e){}}};
 const cfg=Object.assign({limit:10,pitch:1.4,rate:0.95,bgm:true,bgmVol:0.5},store.get('cfg',{}));
@@ -300,8 +331,8 @@ function cheer(el){
 }
 
 /* ---------- home: the island ---------- */
-const SPOTS=[{k:'zukan',ic:'📖',c:'#ff9a3c',x:22,y:34,px:28,py:20},{k:'moji',ic:'あ',c:'#ff6fb5',x:50,y:24,px:72,py:20},{k:'kazu',ic:'🍩',c:'#4fc35a',x:78,y:34,px:28,py:50},{k:'name',ic:'な',c:'#a06bff',x:34,y:72,px:72,py:50},{k:'ward',ic:'👗',c:'#3f8cff',x:66,y:72,px:50,py:80}];
-const SPOT_NAMES={zukan:'えずかん',moji:'もじさがし',kazu:'かずあそび',name:'なまえ',ward:'おきがえ'};
+const SPOTS=[{k:'zukan',ic:'📖',c:'#ff9a3c',x:15,y:32,px:27,py:16},{k:'moji',ic:'あ',c:'#ff6fb5',x:38,y:26,px:73,py:16},{k:'balloon',ic:'🎈',c:'#3fb3ff',x:62,y:26,px:27,py:40},{k:'kazu',ic:'🍩',c:'#4fc35a',x:85,y:32,px:73,py:40},{k:'shop',ic:'🧁',c:'#ff9a3c',x:27,y:72,px:27,py:64},{k:'name',ic:'な',c:'#a06bff',x:50,y:76,px:73,py:64},{k:'ward',ic:'👗',c:'#3f8cff',x:73,y:72,px:50,py:87}];
+const SPOT_NAMES={zukan:'えずかん',moji:'もじさがし',balloon:'ふうせん',kazu:'かずあそび',shop:'おみせ',name:'なまえ',ward:'おきがえ'};
 function home(){
   D.hold('idle');D.setExpr('normal');lookPlay();
   const spots=SPOTS.filter(s=>s.k!=='name'||NAME);
@@ -314,7 +345,7 @@ function home(){
     </svg>
     ${spots.map(s=>`<div class="spot" style="--x:${s.x}%;--y:${s.y}%;--px:${s.px}%;--py:${s.py}%"><button class="bub" data-k="${s.k}" style="--c:${s.c}">${s.ic}</button><span class="sign">${SPOT_NAMES[s.k]}</span></div>`).join('')}
   </div>`);
-  $$('.bub').forEach(b=>b.onclick=()=>{sfx.pop();({zukan:()=>zukan(0),moji:moji,kazu:kazu,name:nameGame,ward:wardrobe})[b.dataset.k]();});
+  $$('.bub').forEach(b=>b.onclick=()=>{sfx.pop();({zukan:()=>zukan(0),moji:moji,balloon:balloons,kazu:kazu,shop:shop,name:nameGame,ward:wardrobe})[b.dataset.k]();});
   say(L.homeAsk());
 }
 
@@ -392,6 +423,72 @@ function nameGame(){
     if(seen.size===tiles.length&&!praised){praised=true;addPart();later(()=>{D.play('joy');cheer(b);say(L.nameDone());},900);}});
   $('#readAll').onclick=()=>{sfx.pop();tiles.forEach((b,i)=>later(()=>{tiles.forEach(x=>x.style.transform='');b.style.transform='scale(1.15)';tone(520+i*120,0.15,'triangle',0.2);},i*700));
     later(()=>{tiles.forEach(x=>x.style.transform='');D.play('jump');say(L.nameRead());},tiles.length*700+200);};
+}
+
+/* ---------- ふうせんわり: pop the balloons that carry the letter ---------- */
+const BCOL=['#ff4b5c','#ff9a3c','#ffcf2e','#4fc35a','#3f8cff','#a06bff','#ff6fb5'];
+const bsvg=c=>`<svg viewBox="0 0 100 145" aria-hidden="true"><path d="M50 96 Q46 120 54 145" stroke="#fff" stroke-width="2.5" fill="none"/><ellipse cx="50" cy="48" rx="44" ry="48" fill="${c}"/><path d="M44 95 L56 95 L50 103Z" fill="${c}"/><ellipse cx="33" cy="28" rx="9" ry="14" fill="#fff" opacity=".45" transform="rotate(25 33 28)"/></svg>`;
+function balloons(){
+  D.hold('point');D.setExpr('normal');lookPlay();
+  const target=pickLetterWord(),L0=target.w[0],NEED=3;
+  const pool=shuffle([...new Set(ALL.map(w=>w.w[0]).filter(c=>c!==L0))]).slice(0,3);
+  screen('ふうせん','#3fb3ff',`<div class="sky" id="sky"><div class="want"><span class="em">${target.e}</span><span class="bl">${L0}</span></div><div class="got" id="got">${'<i>★</i>'.repeat(NEED)}</div></div>`);
+  say(L.balloonAsk(target));
+  const sky=$('#sky');let hits=0,done=false,last=performance.now();
+  const bs=[];
+  const size=()=>Math.max(84,Math.min(sky.clientWidth/4,sky.clientHeight/3.4));
+  function reset(b,startY){
+    const need=!bs.some(o=>o!==b&&o.letter===L0&&!o.popped);
+    b.letter=need||Math.random()<0.4?L0:rnd(pool);b.popped=false;
+    b.x=0.06+Math.random()*0.78;b.y=startY;b.v=0.85+Math.random()*0.4;b.ph=Math.random()*6;
+    b.el.className='balloon';b.el.querySelector('.bi').innerHTML=bsvg(rnd(BCOL))+`<b>${b.letter}</b>`;
+  }
+  for(let i=0;i<5;i++){
+    const el=document.createElement('button');el.className='balloon';el.innerHTML='<span class="bi"></span>';sky.appendChild(el);
+    const b={el};bs.push(b);reset(b,sky.clientHeight*(0.25+i*0.22));
+    el.onclick=()=>{
+      if(b.popped||done)return;
+      if(b.letter===L0){
+        b.popped=true;el.classList.add('pop');tone(900,0.08,'square',0.12);tone(300,0.15,'sine',0.2,0,0.4);cheerAt(el);
+        hits++;$$('#got i').forEach((g,k)=>g.classList.toggle('on',k<hits));
+        if(hits>=NEED){done=true;addPart();D.play('joy');cheer(null);say(L.balloonDone());later(()=>nextOr(balloons),2600);}
+        else{D.play('nod');say(L.praise(Math.floor(Math.random()*4)));}
+        setTimeout(()=>{if(!done)reset(b,sky.clientHeight+20);},400);
+      }else{sfx.hmm();el.classList.remove('no');void el.offsetWidth;el.classList.add('no');say(L.hmm());}
+    };
+  }
+  const step=now=>{
+    if(!sky.isConnected)return;
+    const dt=Math.min(0.05,(now-last)/1000);last=now;const S=size(),H=sky.clientHeight,W=sky.clientWidth;
+    bs.forEach(b=>{
+      if(!done&&!b.popped){b.y-=H/10*b.v*dt;if(b.y<-S*1.5)reset(b,H+S*0.2);}
+      const x=(b.x+Math.sin(now/1300+b.ph)*0.03)*(W-S);
+      b.el.style.setProperty('--bs',S+'px');b.el.style.transform=`translate(${x}px,${b.y}px)`;
+    });
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function cheerAt(el){cheer(el);document.querySelectorAll('.stamp').forEach(x=>x.remove());}
+
+/* ---------- ドーナツやさん: give the customer the donuts they ask for ---------- */
+let shopWins=0;
+function shop(){
+  D.hold('point');D.setExpr('normal');lookPlay();
+  const a=rnd(ANIMALS),N=1+Math.floor(Math.random()*(shopWins>=3?5:3));let c=0,done=false;
+  screen('おみせ','#ff9a3c',`<div class="shop"><div class="cust" id="cust"><span class="ae">${a.e}</span><div class="order"><b>${N}</b><span>${'🍩'.repeat(N)}</span></div></div>
+    <div class="box" id="box"><div class="bc" id="bc"></div></div>
+    <div class="shelf">${Array.from({length:6},()=>`<button class="dnt" aria-label="ドーナツ">${dsvg(rnd(ICING))}<span></span></button>`).join('')}</div></div>`);
+  say(L.shopAsk(a,N));
+  $$('.shelf .dnt').forEach(b=>b.onclick=()=>{
+    if(done||b.style.visibility==='hidden')return;
+    c++;b.style.visibility='hidden';sfx.pop();
+    const m=document.createElement('div');m.className='mini';m.innerHTML=b.querySelector('svg').outerHTML;$('#box').appendChild(m);
+    $('#bc').innerHTML=bubbly(String(c),['#ff4b5c']);say(L.num(c));
+    if(c===N){done=true;shopWins++;addPart();
+      later(()=>{$('#cust').classList.add('yay');sfx.good();cheer($('#cust'));D.play('joy');say(L.shopThanks(a));},700);
+      later(()=>nextOr(shop),3400);}
+  });
 }
 
 /* ---------- からくりそうち ---------- */

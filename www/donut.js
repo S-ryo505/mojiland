@@ -339,7 +339,8 @@ function fit(){
   renderer.setSize(w,h,false);camera.aspect=w/h;
   const t=Math.tan(camera.fov*PI/360);
   const d=Math.max(6.6/(2*t),5.2/(2*t*camera.aspect));
-  camera.position.set(0,0.75,d);camera.lookAt(0,0.5,0); // character sits a little low, leaving room for the speech bubblecamera.updateProjectionMatrix();
+  camera.position.set(0,0.75,d);camera.lookAt(0,0.5,0); // character sits a little low, leaving room for the speech bubble
+  camera.updateProjectionMatrix();
 }
 const ro=new ResizeObserver(fit);ro.observe(stage);fit();
 renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
