@@ -19,7 +19,7 @@ main に push すると GitHub Actions が
 
 ### 設定（Settings → Secrets and variables → Actions）
 - Secret `CHILD_NAME`：子どもの名前（ひらがな）。リポジトリには書かれません。
-- Secret `KEYSTORE_PASS`：暗号化して置いてある署名鍵（`android/app/family.keystore.enc`）の合言葉。毎回同じ鍵で署名するので上書きインストールでき、記録が消えません。
+- Secret `KEYSTORE_PASS`：署名鍵の合言葉（8文字以上・自分で決める）。最初のビルドで鍵を作り、この合言葉で暗号化して `android/app/family.keystore.enc` に保存します。以後は毎回同じ鍵で署名するので上書きインストールでき、記録が消えません。
 - Variable `VOICE_ID`（任意）：VOICEVOX の話者スタイルID。未設定なら 3（ずんだもん ノーマル）。
 - Variable `VOICE_SPEED` / `VOICE_PITCH`（任意）：初期 0.95 / 0.0。
 

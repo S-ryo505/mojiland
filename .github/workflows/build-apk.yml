@@ -61,15 +61,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Signing key (encrypted in the repo; the KEYSTORE_PASS secret unlocks it)
+      - name: Signing key (encrypted with the KEYSTORE_PASS secret; made on the first build)
         env:
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
-          if [ -n "$KEYSTORE_PASS" ]; then
-            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/app/family.keystore.enc -out android/app/family.keystore -pass env:KEYSTORE_PASS
-          else
+          K=android/app/family.keystore
+          if [ -z "$KEYSTORE_PASS" ]; then
             echo "::warning::KEYSTORE_PASS secret is not set: using a one-off key, so this APK cannot update an earlier install"
-            keytool -genkeypair -keystore android/app/family.keystore -storepass android -keypass android -alias mojiland -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=mojiland"
+            keytool -genkeypair -keystore $K -storepass android -keypass android -alias mojiland -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=mojiland"
+          elif [ -f $K.enc ] && openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in $K.enc -out $K -pass env:KEYSTORE_PASS; then
+            echo "using the saved signing key"
+          else
+            rm -f $K
+            keytool -genkeypair -keystore $K -storepass:env KEYSTORE_PASS -keypass:env KEYSTORE_PASS -alias mojiland -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=mojiland"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in $K -out $K.enc -pass env:KEYSTORE_PASS
+            git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+            git add $K.enc && git commit -m "save the encrypted signing key [skip ci]" && git push
           fi
       - name: Build APK
         working-directory: android
