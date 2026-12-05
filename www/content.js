@@ -32,6 +32,9 @@ const ITEMS=[
 ];
 
 const ANIMALS=[{n:'くまさん',e:'🐻'},{n:'うさぎさん',e:'🐰'},{n:'ねこさん',e:'🐱'},{n:'いぬさん',e:'🐶'},{n:'ぱんださん',e:'🐼'},{n:'ぺんぎんさん',e:'🐧'}];
+const DCOLS=[{n:'ピンク',c:'#ff8fc7'},{n:'チョコ',c:'#6b3a22'},{n:'きいろ',c:'#ffcf2e'},{n:'みずいろ',c:'#62c4ff'},{n:'みどり',c:'#6ccf5a'}];
+const KOBJ=[{n:'りんご',e:'🍎'},{n:'いちご',e:'🍓'},{n:'みかん',e:'🍊'},{n:'ぶどう',e:'🍇'},{n:'ドーナツ',e:'🍩'}];
+const KARA=['ドミノ','ジグザグ','エレベーター','ふりこ','シーソー'];
 const same=s=>[s,s];
 const L={
  greet:()=>same(`${CHAN}、あそぼ！`),
@@ -50,8 +53,9 @@ const L={
  nameIntro:()=>same(`${CHAN}の なまえだよ。タッチしてみて。`),
  nameDone:()=>[`${[...NAME].join('・')}！ ${CHAN}！`,`${NAME}！ ${CHAN}！`],
  nameRead:()=>same(`${CHAN}！`),
- karaIntro:()=>same(`しかけが できたよ！ ${CHAN}、あかい ボタンを おしてね。`),
- karaDone:n=>[`${n}こ たおれて、チーン！ ${CHAN}、すごーい！`,`${KO[n]} たおれて、ちーん！ ${CHAN}、すごーい！`],
+ karaIntro:i=>same(`しかけが できたよ！ きょうは「${KARA[i]}」！ あかい ボタンを おしてね。`),
+ karaCue:k=>same({go:'いけー！',up:'のぼるよ〜！',down:'おりるよ〜！',boom:'どっかーん！',jump:'ぴょーん！',dom:'ドミノが ぜんぶ たおれた！'}[k]),
+ karaDone:()=>[`チーン！ ${CHAN}、すごーい！`,`ちーん！ ${CHAN}、すごーい！`],
  giftIntro:()=>same(`${CHAN}に プレゼント！ タッチして あけてね。`),
  giftGot:it=>same(`${it.n}だよ！ にあう？`),
  wardAsk:()=>same('どれに きがえる？'),
@@ -62,7 +66,15 @@ const L={
  balloonAsk:w=>[`「${w.w[0]}」の ふうせんを わってね！`,`${kata(w.w[0])}の ふうせんを わってね！`],
  balloonDone:()=>same('ぜんぶ わったね！ すごーい！'),
  hmm:()=>same('あれれ？'),
- shopAsk:(a,n)=>same(`${a.n}が ドーナツを ${KO[n]} ほしいって！`),
+ shopHello:a=>same(`${a.n}が きたよ！`),
+ shopOrder:(col,n)=>same(`${col.n}の ドーナツを ${KO[n]} ください！`),
+ shopWrong:col=>same(`それは ちがう いろ だよ。${col.n}を さがしてね。`),
+ kazuIntro:o=>same(`${o.n}を ぜんぶ かごに いれてね！`),
+ kazuOnly:o=>same(`${o.n}だけ かごに いれてね！`),
+ kazuWrong:o=>same(`それは ${o.n}じゃ ないよ。`),
+ dragHint:()=>same('ゆびで つまんで、かごまで はこんでね。'),
+ kazuQ:()=>same('かごに いくつ はいったかな？'),
+ kazuRetry:()=>same('いっしょに かぞえて みよう！'),
  shopThanks:a=>same(`${a.n}、ありがとう！ だって。`),
  tile:i=>same(['えずかん！','もじさがし！','かずあそび！','なまえ！','おきがえ！','しかけ！'][i])
 };
@@ -70,22 +82,24 @@ const L={
 // every spoken line, for the build step
 function allLines(){
   const out=new Set(),add=p=>out.add(p[1]);
-  ['greet','homeAsk','oops','balloonDone','hmm','kazuAsk','nameIntro','karaIntro','giftIntro','wardAsk','locked','sleep','test'].forEach(k=>add(L[k]()));
+  ['greet','homeAsk','oops','balloonDone','hmm','dragHint','kazuQ','kazuRetry','karaDone','nameIntro','giftIntro','wardAsk','locked','sleep','test'].forEach(k=>add(L[k]()));
   if(NAME){add(L.nameDone());add(L.nameRead());}
   CATS.forEach(c=>add(L.catIntro(c)));
   ALL.forEach(w=>{add(L.word(w));add(L.firstOf(w));add(L.pickPic(w));add(L.pickLetter(w));});
   new Set([...ALL.map(w=>w.w).join(''),...NAME]).forEach(c=>{if(/[ぁ-ゖ]/.test(c))add(L.letter(c));});
   for(let i=0;i<4;i++)add(L.praise(i));
   new Set(ALL.map(w=>w.w[0])).forEach(c=>add(L.balloonAsk({w:c})));
-  ANIMALS.forEach(a=>{add(L.shopThanks(a));for(let n=1;n<=5;n++)add(L.shopAsk(a,n));});
+  ANIMALS.forEach(a=>{add(L.shopThanks(a));add(L.shopHello(a));});
+  DCOLS.forEach(c=>{add(L.shopWrong(c));for(let n=1;n<=10;n++)add(L.shopOrder(c,n));});
+  KOBJ.forEach(o=>{add(L.kazuIntro(o));add(L.kazuOnly(o));add(L.kazuWrong(o));});
+  KARA.forEach((_,i)=>add(L.karaIntro(i)));['go','up','down','boom','jump','dom'].forEach(k=>add(L.karaCue(k)));
   for(let i=0;i<6;i++)add(L.tile(i));
   for(let n=1;n<=10;n++){add(L.num(n));add(L.total(n));}
-  for(let n=3;n<=8;n++)add(L.karaDone(n));
   ITEMS.forEach(it=>{add(L.giftGot(it));add(L.item(it));});
   return [...out];
 }
 
-const C={NAME,CHAN,CATS,ALL,NUM,KO,ITEMS,ANIMALS,L,kata,allLines};
+const C={NAME,CHAN,CATS,ALL,NUM,KO,ITEMS,ANIMALS,DCOLS,KOBJ,KARA,L,kata,allLines};
 root.CONTENT=C;
 if(typeof module!=='undefined')module.exports=C;
 })(typeof window!=='undefined'?window:globalThis);
