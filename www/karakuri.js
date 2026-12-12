@@ -272,7 +272,7 @@ function step(m){
 function view(el,m,T,onCue){
   const W=()=>Math.max(1,el.clientWidth),Hh=()=>Math.max(1,el.clientHeight);
   const r=new T.WebGLRenderer({antialias:true});
-  r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=T.sRGBEncoding;
+  r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.outputEncoding=T.sRGBEncoding;
   r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
   r.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:26px';
   el.appendChild(r.domElement);

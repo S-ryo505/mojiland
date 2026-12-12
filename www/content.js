@@ -107,9 +107,21 @@ const L={
  shopB:(col,n)=>same(`${col.n}を ${KO[n]} ください！`),
  shopFull:col=>same(`${col.n}は もう いっぱい だよ。`),
  wardTab:i=>same(WTABS[i][1]+'！'),
+ traceIntro:(w,c)=>[`${w}の 「${c}」を かこう！`,`${w}の ${kata(c)}を かこう！`],
+ traceWatch:()=>same('みててね。こう かくよ。'),
+ traceGo:()=>same('みどりの まるから なぞってね！'),
+ traceNext:()=>same('つぎは ここから！'),
+ traceOff:()=>same('みどりの まるから はじめてね。'),
+ traceFree:()=>same('こんどは じぶんで かいてみよう！'),
+ traceCheer:i=>same(['そうそう！','いいかんじ！','じょうず！','その ちょうし！'][i]),
+ traceDone:(w,c)=>[`${w}の 「${c}」！ かけたね！`,`${w}の ${kata(c)}！ かけたね！`],
  tile:i=>same(['えずかん！','もじさがし！','かずあそび！','なまえ！','おきがえ！','しかけ！'][i])
 };
 
+// letters to trace: the child's name first, then the first letter of each picture word
+function traceList(){
+  const out=[];if(NAME)[...new Set(NAME)].forEach(c=>{if(/[ぁ-ゖ]/.test(c))out.push({c,w:NAME,e:'🌟'});});
+  ALL.forEach(w=>out.push({c:w.w[0],w:w.w,e:w.e}));return out;}
 // every spoken line, for the build step
 function allLines(){
   const out=new Set(),add=p=>out.add(p[1]);
@@ -128,14 +140,16 @@ function allLines(){
   const letters=new Set([...ALL.map(w=>w.w).join(''),...NAME].filter(c=>/[ぁ-ゖ]/.test(c)));
   letters.forEach(c=>add(L.isLetter(c)));
   new Set([...NAME,...ALL.filter(w=>[...w.w].length===3).map(w=>w.w).join('')]).forEach(c=>{if(/[ぁ-ゖ]/.test(c))add(L.runFind(c));});
-  add(L.runIntro());WTABS.forEach((_,i)=>add(L.wardTab(i)));
+  add(L.runIntro());
+  ['traceWatch','traceGo','traceNext','traceOff','traceFree'].forEach(k=>add(L[k]()));for(let i=0;i<4;i++)add(L.traceCheer(i));
+  traceList().forEach(t=>{add(L.traceIntro(t.w,t.c));add(L.traceDone(t.w,t.c));});WTABS.forEach((_,i)=>add(L.wardTab(i)));
   DCOLS.forEach(c=>{add(L.shopFull(c));for(let n=1;n<=5;n++){add(L.shopA(c,n));add(L.shopB(c,n));}});
   for(let n=1;n<=10;n++){add(L.num(n));add(L.total(n));}
   ITEMS.forEach(it=>{add(L.giftGot(it));add(L.item(it));});
   return [...out];
 }
 
-const C={NAME,CHAN,CATS,ALL,NUM,KO,ITEMS,ANIMALS,DCOLS,KOBJ,KARA,WTABS,L,kata,allLines};
+const C={NAME,CHAN,CATS,ALL,NUM,KO,ITEMS,ANIMALS,DCOLS,KOBJ,KARA,WTABS,L,kata,allLines,traceList};
 root.CONTENT=C;
 if(typeof module!=='undefined')module.exports=C;
 })(typeof window!=='undefined'?window:globalThis);

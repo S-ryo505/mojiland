@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .bubble::after{content:"";position:absolute;left:50%;bottom:-16px;margin-left:-14px;border:14px solid transparent;border-bottom:0;border-top-color:var(--yellow)}
 /* board */
 .board{position:relative;background:#fffdf7;border:6px solid #fff;border-radius:36px;box-shadow:0 8px 0 #0002,inset 0 0 0 3px #ffe7a8;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
-.head{display:flex;align-items:center;gap:10px;padding:10px 12px 6px;background:var(--hc,var(--orange));border-radius:28px 28px 0 0;position:relative}
+.head{display:flex;align-items:center;gap:10px;padding:10px 12px 6px;background:var(--hc,var(--orange));border-radius:28px 28px 0 0;position:relative;z-index:8}
 .head::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:12px;background:radial-gradient(circle at 10px 0,var(--hc,var(--orange)) 9px,transparent 10px) 0 0/20px 12px repeat-x}
 .title{flex:1;text-align:center;white-space:nowrap;overflow:hidden;font-weight:900;font-size:clamp(26px,3.4vw,40px);color:#fff;text-shadow:3px 0 var(--brown),-3px 0 var(--brown),0 3px var(--brown),0 -3px var(--brown),2px 2px var(--brown),-2px 2px var(--brown),2px -2px var(--brown),-2px -2px var(--brown),0 6px #0003;letter-spacing:.04em}
 .homebtn{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8ff07a,#3fae35 70%);border:4px solid #fff;box-shadow:0 5px 0 #0003;display:grid;place-items:center}
@@ -188,6 +188,27 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .run .fin{position:absolute;inset:0;z-index:4;display:grid;place-items:center;align-content:center;gap:4cqmin;background:#ffffffb0}
 .run .fin .total{font-size:min(30cqmin,22cqw)}
 body.solo #stage{visibility:hidden}
+/* tracing */
+.tr{height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;justify-items:center}
+.pad{position:relative;width:min(96cqh,67cqw);aspect-ratio:1;background:#fff;border:6px solid #ffd7a8;border-radius:28px;box-shadow:0 6px 0 #0002;touch-action:none}
+.pad svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pad .em{position:absolute;right:2%;top:2%;font-size:min(26cqh,17cqw);line-height:1;opacity:0;transform:scale(.3);pointer-events:none;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+.pad.done .em{opacity:.95;transform:scale(1)}
+.tside{display:grid;justify-items:center;gap:2.5cqh;min-width:0}
+.tside .pic{display:grid;justify-items:center;background:#fff;border:5px solid #fff;border-radius:26px;box-shadow:0 5px 0 #0002;padding:1.5cqh 3cqw}
+.tside .pic .e{font-size:min(24cqh,15cqw);line-height:1.1}
+.tside .pic .w{font-weight:900;font-size:min(9cqh,6cqw);color:#7a4a1f;letter-spacing:.06em}
+.tside .pic .w em{font-style:normal;color:#ff4b5c;font-size:1.35em}
+.sdots{display:flex;gap:1.4cqh}
+.sdots i{width:min(5cqh,4cqw);height:min(5cqh,4cqw);border-radius:50%;background:#e9e1d6;border:3px solid #fff;box-shadow:0 2px 0 #0002}
+.sdots i.on{background:var(--c)}
+.sdots i.now{background:#fff;border-color:#4fc35a;animation:pulse 1s infinite}
+.tbtns{display:flex;flex-direction:column;gap:12px;align-items:center}
+.tbtns .chunky{font-size:clamp(18px,2.3vw,26px);padding:10px 22px;white-space:nowrap}
+@container v (aspect-ratio<1){.tbtns{flex-direction:row}}
+@keyframes ring{0%{r:5}100%{r:12;opacity:0}}
+.pad .pulse{animation:ring 1.1s infinite;transform-box:fill-box}
+@container v (aspect-ratio<1){.tr{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.pad{width:min(94cqw,66cqh)}.tside{grid-auto-flow:column;align-items:center;gap:4cqw}}
 /* wardrobe tabs */
 .wtabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .wt{display:flex;align-items:center;gap:6px;padding:8px 16px 8px 10px;border-radius:999px;background:#fff;border:4px solid #fff;box-shadow:0 4px 0 #0002;font-weight:900;font-size:clamp(16px,2vw,22px);color:#7a4a1f}
@@ -274,6 +295,7 @@ body.solo #stage{visibility:hidden}
 <script src="three.min.js"></script>
 <script src="content.js"></script>
 <script src="donut.js"></script>
+<script src="strokes.js"></script>
 <script src="cannon.min.js"></script>
 <script src="karakuri.js"></script>
 <script>
@@ -378,7 +400,7 @@ const lookPlay=()=>portrait.matches?D.look(0,-0.7):D.look(0.7,-0.2);
 let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
 function screen(title,color,html){
   if(typeof k3!=='undefined'&&k3){k3.dispose();k3=null;}
-  if(runner){runner.dispose();runner=null;}document.body.classList.remove('solo');
+  if(runner){runner.dispose();runner=null;}document.body.classList.remove('solo');D.pause(false);D.setFps(30);
   timers.forEach(clearTimeout);timers=[];document.querySelectorAll('.zoom,.stamp,.star').forEach(z=>z.remove());
   titleEl.textContent=title;board.style.setProperty('--hc',color);view.innerHTML=html;view.scrollTop=0;
 }
@@ -391,8 +413,8 @@ function cheer(el){
 }
 
 /* ---------- home: the island ---------- */
-const SPOTS=[{k:'zukan',ic:'📖',c:'#ff9a3c',x:15,y:32,px:27,py:16},{k:'moji',ic:'あ',c:'#ff6fb5',x:38,y:26,px:73,py:16},{k:'balloon',ic:'🎈',c:'#3fb3ff',x:62,y:26,px:27,py:40},{k:'kazu',ic:'🍩',c:'#4fc35a',x:85,y:32,px:73,py:40},{k:'shop',ic:'🧁',c:'#ff9a3c',x:27,y:72,px:27,py:64},{k:'name',ic:'な',c:'#a06bff',x:50,y:76,px:73,py:64},{k:'ward',ic:'👗',c:'#3f8cff',x:73,y:72,px:50,py:87}];
-const SPOT_NAMES={zukan:'えずかん',moji:'もじさがし',balloon:'ふうせん',kazu:'かずあそび',shop:'おみせ',name:'なまえ',ward:'おきがえ'};
+const SPOTS=[{k:'zukan',ic:'📖',c:'#ff9a3c',x:15,y:32,px:27,py:16},{k:'moji',ic:'あ',c:'#ff6fb5',x:38,y:26,px:73,py:16},{k:'balloon',ic:'🎈',c:'#3fb3ff',x:62,y:26,px:27,py:40},{k:'kazu',ic:'🍩',c:'#4fc35a',x:85,y:32,px:73,py:40},{k:'shop',ic:'🧁',c:'#ff9a3c',x:15,y:72,px:27,py:64},{k:'name',ic:'な',c:'#a06bff',x:38,y:76,px:73,py:64},{k:'trace',ic:'✏️',c:'#ff4b5c',x:62,y:76,px:27,py:87},{k:'ward',ic:'👗',c:'#3f8cff',x:85,y:72,px:73,py:87}];
+const SPOT_NAMES={trace:'なぞる',zukan:'えずかん',moji:'もじさがし',balloon:'ふうせん',kazu:'かずあそび',shop:'おみせ',name:'なまえ',ward:'おきがえ'};
 function home(){
   D.hold('idle');D.setExpr('normal');lookPlay();
   const spots=SPOTS.filter(s=>s.k!=='name'||NAME);
@@ -405,7 +427,7 @@ function home(){
     </svg>
     ${spots.map(s=>`<div class="spot" style="--x:${s.x}%;--y:${s.y}%;--px:${s.px}%;--py:${s.py}%"><button class="bub" data-k="${s.k}" style="--c:${s.c}">${s.ic}</button><span class="sign">${SPOT_NAMES[s.k]}</span></div>`).join('')}
   </div>`);
-  $$('.bub').forEach(b=>b.onclick=()=>{sfx.pop();({zukan:()=>zukan(0),moji:moji,balloon:balloons,kazu:kazu,shop:shop,name:nameGame,ward:wardrobe})[b.dataset.k]();});
+  $$('.bub').forEach(b=>b.onclick=()=>{sfx.pop();({zukan:()=>zukan(0),moji:moji,balloon:balloons,kazu:kazu,shop:shop,name:nameGame,trace:()=>trace(),ward:wardrobe})[b.dataset.k]();});
   say(L.homeAsk());
 }
 
@@ -528,6 +550,90 @@ function kazu(){
   }
 }
 
+/* ---------- なぞる: trace a letter stroke by stroke; the donut shows how, then cheers ----------
+   Stroke paths come from KanjiVG (strokes.js). Each letter goes: full guide + demo (first 2 times)
+   → dotted guide (next 2) → start dots only (after that), so tracing slowly becomes writing. */
+const traceCount=store.get('trace',{});
+function traceNext(){
+  const list=C.traceList().filter(t=>window.STROKES&&STROKES[t.c]),fresh=list.find(t=>!(traceCount[t.c]>=1));
+  if(fresh)return fresh;const min=Math.min(...list.map(t=>traceCount[t.c]||0));return rnd(list.filter(t=>(traceCount[t.c]||0)<=min+1));
+}
+function trace(entry){
+  const T=entry||traceNext();if(!T||!window.STROKES){home();return;}
+  const n=traceCount[T.c]||0,mode=n<2?'full':n<4?'dots':'free',tol={full:10,dots:11.5,free:13}[mode];
+  D.hold('point');D.setExpr('normal');lookPlay();
+  const strokes=STROKES[T.c],cols=shuffle(COLORS.slice());
+  const wordHtml=T.w.split('').map((ch,i)=>i===T.w.indexOf(T.c)?`<em>${ch}</em>`:ch).join('');
+  screen('なぞる','#ff4b5c',`<div class="tr"><div class="pad" id="pad">
+    <svg viewBox="-4 -4 117 117" id="tsv"><g stroke="#ffb3b3" stroke-width=".8" stroke-dasharray="2.5 2.5"><path d="M54.5 -4V113M-4 54.5H113"/></g>
+      <g id="guide" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><g id="ink" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+      <g id="start"></g><g id="mini" style="display:none"><circle r="6.5" fill="#d98a3a"/><circle r="6" fill="${outfit.color}"/><circle r="2" fill="#ffe0ea"/><circle cx="-2" cy="-2.6" r="1.4" fill="#fff"/><circle cx="2" cy="-2.6" r="1.4" fill="#fff"/><circle cx="-1.8" cy="-2.4" r=".7" fill="#222"/><circle cx="2.2" cy="-2.4" r=".7" fill="#222"/></g></svg>
+    <div class="em">${T.e}</div></div>
+    <div class="tside"><div class="pic"><span class="e">${T.e}</span><span class="w">${wordHtml}</span></div><div class="sdots">${strokes.map(()=>'<i></i>').join('')}</div><div class="tbtns" id="tbtns"></div></div></div>`);
+  const svg=$('#tsv'),pad=$('#pad'),gG=$('#guide'),gI=$('#ink'),gS=$('#start'),mini=$('#mini'),dots=$$('.sdots i'),NS='http://www.w3.org/2000/svg';
+  const mk=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par&&par.appendChild(e);return e;};
+  // guides and sampled points (1 unit apart) for every stroke
+  const S=strokes.map(d=>{const g=mk('path',{d},gG);const len=g.getTotalLength(),pts=[];for(let l=0;l<=len;l+=1)pts.push(g.getPointAtLength(l));pts.push(g.getPointAtLength(len));return{d,g,len,pts};});
+  S.forEach(s=>{if(mode==='full'){s.g.setAttribute('stroke','#ece5dc');s.g.setAttribute('stroke-width','12');}
+    else if(mode==='dots'){s.g.setAttribute('stroke','#c9bfb2');s.g.setAttribute('stroke-width','2.6');s.g.setAttribute('stroke-dasharray','.1 5');}
+    else s.g.setAttribute('stroke','none');});
+  let k=0,prog=0,active=false,ready=false,done=false,ink=null,idleT=0,cheered=0,demoing=false,offs=0;
+  const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());};
+  const stageEl=document.getElementById('stage');
+  const lookAt=(cx,cy)=>{const r=stageEl.getBoundingClientRect();D.look(Math.max(-1,Math.min(1,(cx-(r.left+r.width/2))/(innerWidth*0.45))),Math.max(-1,Math.min(1,-(cy-(r.top+r.height*0.45))/(innerHeight*0.45))));};
+  const lookSvg=p=>{const m=svg.getScreenCTM();lookAt(m.a*p.x+m.e,m.d*p.y+m.f);};
+  function markDots(){dots.forEach((d,i)=>{d.classList.toggle('on',i<k);d.classList.toggle('now',i===k&&!done);d.style.setProperty('--c',cols[i%cols.length]);});}
+  function showStart(){gS.innerHTML='';if(done)return;const p=S[k].pts[0];
+    mk('circle',{cx:p.x,cy:p.y,r:6,fill:'none',stroke:'#4fc35a','stroke-width':2,class:'pulse'},gS);
+    mk('circle',{cx:p.x,cy:p.y,r:6,fill:'#4fc35a',stroke:'#fff','stroke-width':1.6},gS);
+    const t=mk('text',{x:p.x,y:p.y+2.6,'text-anchor':'middle','font-size':7.5,'font-weight':900,fill:'#fff'},gS);t.textContent=k+1;
+    if(mode==='full')S.forEach((s,i)=>s.g.setAttribute('stroke',i===k?'#ffd3df':'#ece5dc'));}
+  function newInk(){ink=mk('path',{d:S[k].d,stroke:cols[k%cols.length],'stroke-width':10.5},gI);ink.style.strokeDasharray=S[k].len+' '+(S[k].len+20);ink.style.strokeDashoffset=S[k].len;}
+  function setInk(f){ink.style.strokeDashoffset=S[k].len*(1-f);}
+  // the little donut slides along stroke i, drawing a faint trail
+  function demo(i){return new Promise(res=>{demoing=true;D.hold('point');const s=S[i],trail=mk('path',{d:s.d,stroke:'#ff9ab8','stroke-width':6,opacity:.55},gI);
+    trail.style.strokeDasharray=s.len+' '+(s.len+20);trail.style.strokeDashoffset=s.len;mini.style.display='';const dur=Math.max(800,s.len*16),t0=performance.now();
+    (function f(now){if(!pad.isConnected)return res();const q=Math.min(1,(now-t0)/dur),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,p=s.g.getPointAtLength(s.len*e);
+      mini.setAttribute('transform',`translate(${p.x} ${p.y})`);trail.style.strokeDashoffset=s.len*(1-e);lookSvg(p);
+      if(q<1)requestAnimationFrame(f);else{setTimeout(()=>{trail.remove();mini.style.display='none';demoing=false;D.hold('idle');res();},250);}})(t0);});}
+  async function demoAll(){for(let i=0;i<S.length&&pad.isConnected;i++)await demo(i);}
+  function begin(){ready=true;markDots();showStart();newInk();idleT=performance.now();}
+  // a stroke is finished: colour it, move on, and let the big donut celebrate
+  function strokeDone(){
+    setInk(1);ink=null;active=false;k++;sfx.good();cheerAt(gS);
+    D.play(['nod','jump','spin','joy'][(k-1)%4]);D.setExpr('happy');later(()=>D.setExpr('normal'),900);
+    if(k>=S.length){finish();return;}
+    markDots();showStart();newInk();idleT=performance.now();
+    if(k===1)say(L.traceNext());else say(L.traceCheer(Math.floor(Math.random()*4)));
+  }
+  function finish(){
+    done=true;markDots();gS.innerHTML='';traceCount[T.c]=(traceCount[T.c]||0)+1;store.set('trace',traceCount);addPart();
+    gI.querySelectorAll('path').forEach((p,i)=>{p.style.transition='stroke .4s';later(()=>p.setAttribute('stroke','#ff4b5c'),i*120);});
+    later(()=>{pad.classList.add('done');cheer(pad);D.play('joy');sfx.bell&&sfx.bell();say(L.traceDone(T.w,T.c)).then(()=>{if(pad.isConnected)D.play('spin');});},600);
+    later(()=>{$('#tbtns').innerHTML='<button class="chunky" id="again">もういっかい</button><button class="chunky" id="nxt">つぎ</button>';
+      $('#again').onclick=()=>{sfx.pop();nextOr(()=>trace(T));};$('#nxt').onclick=()=>{sfx.pop();nextOr(()=>trace());};},1800);
+  }
+  pad.addEventListener('pointerdown',e=>{
+    if(!ready||done||demoing)return;e.preventDefault();const p=toSvg(e),s=S[k],a=s.pts[prog];
+    if(Math.hypot(p.x-a.x,p.y-a.y)<tol*1.5){active=true;try{pad.setPointerCapture(e.pointerId)}catch(_){}D.hold('idle');lookAt(e.clientX,e.clientY);tone(600,0.05,'sine',0.1);}
+    else{offs++;sfx.hmm();gS.querySelector('.pulse')&&gS.querySelector('.pulse').setAttribute('r',6);D.play('nod');D.hold('point');lookSvg(a);if(offs%2===1)say(L.traceOff());}
+  });
+  pad.addEventListener('pointermove',e=>{
+    if(!active)return;const p=toSvg(e),s=S[k];lookAt(e.clientX,e.clientY);let best=-1,bd=1e9;
+    for(let j=prog;j<Math.min(s.pts.length,prog+14);j++){const d=Math.hypot(p.x-s.pts[j].x,p.y-s.pts[j].y);if(d<bd){bd=d;best=j;}}
+    if(bd<tol&&best>prog){prog=best;setInk(prog/(s.pts.length-1));idleT=performance.now();
+      if(prog>s.pts.length*0.5&&cheered<=k){cheered=k+1;D.play('nod');}
+      if(prog>=s.pts.length-3){prog=0;strokeDone();}}
+  });
+  const up=()=>{active=false;};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+  // if nothing happens for a while, show this stroke again
+  const idle=setInterval(()=>{if(!pad.isConnected){clearInterval(idle);return;}if(ready&&!done&&!active&&!demoing&&performance.now()-idleT>5000){idleT=performance.now();demo(k);}},500);
+  markDots();
+  say(L.traceIntro(T.w,T.c)).then(()=>{if(!pad.isConnected)return;
+    if(mode==='full')return say(L.traceWatch()).then(demoAll).then(()=>{if(pad.isConnected){begin();say(L.traceGo());}});
+    begin();say(mode==='free'?L.traceFree():L.traceGo());});
+}
+
 /* ---------- なまえ: the donut runs; tap to jump and catch the letters of the name in order ---------- */
 let nameWins=0;
 function nameGame(){
@@ -536,9 +642,9 @@ function nameGame(){
   const pool=[...new Set(ALL.map(w=>w.w).join('').split('').filter(c=>/[ぁ-ゖ]/.test(c)&&!letters.includes(c)))];
   screen('なまえ','var(--purple)',`<div class="run" id="run"><span class="cl" style="left:10%;top:22%">☁️</span><span class="cl" style="left:60%;top:30%">☁️</span><div class="hills" id="hills"></div><div class="ground" id="ground"></div>
     <div class="nm">${letters.map((c,i)=>`<span class="ns" style="--c:${COLORS[(i*2)%7]}">${c}</span>`).join('')}</div><div class="rd" id="rd"></div><div class="tap" id="tap">👆</div></div>`);
-  document.body.classList.add('solo');
+  document.body.classList.add('solo');D.pause(true);
   const run=$('#run'),rd=$('#rd'),slots=$$('.ns'),clouds=$$('.cl');
-  try{runner=window.makeDonut?window.makeDonut(rd,{noDrag:true}):null;}catch(e){runner=null;}
+  try{runner=window.makeDonut?window.makeDonut(rd,{noDrag:true,fps:40}):null;}catch(e){runner=null;}
   if(runner){wear(runner);runner.turn(0.75);runner.hold('run');}else rd.innerHTML=dsvg(outfit.color);
   let k=0,y=0,vy=0,dist=0,spawn=0.8,since=0,done=false,last=performance.now(),busy=false;const items=[];
   const mark=()=>slots.forEach((s,i)=>{s.classList.toggle('on',i<k);s.classList.toggle('now',i===k&&!done);});mark();
@@ -691,6 +797,7 @@ function karakuri(thenSleep){
   screen('しかけ','var(--red)',`<div class="k3d" id="k3d"><span class="sign kname">${C.KARA[idx]}</span><button class="go" id="go">おして！</button></div>`);
   let m=null,finished=false;
   try{m=Karakuri.create(idx,window.CANNON);k3=Karakuri.view($('#k3d'),m,window.THREE,onCue);}catch(e){k3=null;}
+  if(k3)D.setFps(15);
   if(!k3){say(L.karaDone()).then(()=>{parts=0;drawParts();gift(thenSleep);});return;}
   say(L.karaIntro(idx));
   let lastTick=0;
@@ -749,7 +856,7 @@ function sleep(){
 }
 function longPress(el,ms,fn){let t=null;el.style.setProperty('--lp',ms/1000+'s');const go=()=>{clearTimeout(t);el.classList.add('press');t=setTimeout(()=>{el.classList.remove('press');fn();},ms)},stop=()=>{clearTimeout(t);el.classList.remove('press')};
   el.addEventListener('pointerdown',go);['pointerup','pointerleave','pointercancel'].forEach(e=>el.addEventListener(e,stop));el.addEventListener('contextmenu',e=>e.preventDefault());}
-document.getElementById('homeBtn').onclick=()=>{if(asleep)return;sfx.pop();nextOr(home);};
+document.getElementById('homeBtn').onclick=()=>{if(asleep)return;sfx.pop();if(timeUp()&&!/しかけ|プレゼント/.test(titleEl.textContent)){nextOr(home);return;}home();};
 
 /* ---------- grown-ups' settings ---------- */
 longPress(document.getElementById('adultBtn'),1500,()=>{
@@ -764,8 +871,10 @@ longPress(document.getElementById('adultBtn'),1500,()=>{
    <label>声の速さ<input type="range" id="rat" min="0.5" max="1.5" step="0.05" value="${cfg.rate}"><span id="ratv">${cfg.rate}</span></label>
    <div class="note">声：${vinfo}。高さ・速さは端末の読み上げのときだけ効きます。</div>
    <div>3回以上正解した文字：<b>${known}</b></div>
+   <div>なぞりで書いた文字：<b>${Object.keys(traceCount).join(' ')||'まだ ありません'}</b></div>
    <div class="btns"><button id="test">声を試す</button><button id="reset">記録を消す</button><button id="closeP">閉じる</button></div>
-   <div class="note">記録（正解した文字・もらったアイテム）はこの端末の中だけに保存されます。</div>`;
+   <div class="note">記録（正解した文字・もらったアイテム）はこの端末の中だけに保存されます。</div>
+   <div class="note">筆順データ：KanjiVG（© Ulrich Apel ほか、CC BY-SA 3.0）</div>`;
   document.body.appendChild(p);const q=s=>p.querySelector(s),save=()=>store.set('cfg',cfg);
   q('#lim').onchange=e=>{cfg.limit=+e.target.value;save();};
   q('#bgm').onchange=e=>{cfg.bgm=e.target.value==='1';save();cfg.bgm?startBgm():stopBgm();};
