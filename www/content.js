@@ -58,6 +58,7 @@ const ANIMALS=[{n:'くまさん',e:'🐻'},{n:'うさぎさん',e:'🐰'},{n:'�
 const DCOLS=[{n:'ピンク',c:'#ff8fc7'},{n:'チョコ',c:'#6b3a22'},{n:'きいろ',c:'#ffcf2e'},{n:'みずいろ',c:'#62c4ff'},{n:'みどり',c:'#6ccf5a'}];
 const KOBJ=[{n:'りんご',e:'🍎'},{n:'いちご',e:'🍓'},{n:'みかん',e:'🍊'},{n:'ぶどう',e:'🍇'},{n:'ドーナツ',e:'🍩'}];
 const WTABS=[['hat','ぼうし','🎩'],['glasses','めがね','👓'],['chest','むね','🎀'],['hold','もちもの','🎈'],['color','からだの いろ','🎨'],['topping','トッピング','🍩'],['deco','リボンの いろ','🎀'],['shoes','くつ','👟'],['gloves','てぶくろ','🧤']];
+const MNAMES={zukan:'えずかん',moji:'もじさがし',balloon:'ふうせん',kazu:'かずあそび',shop:'おみせ',name:'なまえ',trace:'なぞる'};
 const KARA=['ドミノ','ジグザグ','エレベーター','ふりこ','シーソー'];
 const same=s=>[s,s];
 const L={
@@ -115,6 +116,16 @@ const L={
  traceFree:()=>same('こんどは じぶんで かいてみよう！'),
  traceCheer:i=>same(['そうそう！','いいかんじ！','じょうず！','その ちょうし！'][i]),
  traceDone:(w,c)=>[`${w}の 「${c}」！ かけたね！`,`${w}の ${kata(c)}！ かけたね！`],
+ missionStart:()=>same('きょうの おやくそくは これ！ ほしの ついた ところで あそぼう！'),
+ missionLeft:n=>same(`おやくそく あと ${['','ひとつ','ふたつ','みっつ','よっつ','いつつ','むっつ','ななつ'][n]}！`),
+ missionNext:k=>same(`つぎは ${MNAMES[k]}を やろう！`),
+ missionClear:k=>same(`${MNAMES[k]} クリア！`),
+ missionDoneSpot:k=>same(`${MNAMES[k]}は もう クリアしたよ！`),
+ missionLater:()=>same('それは おやくそくが ぜんぶ おわってからね。'),
+ missionAll:()=>same(`${CHAN}、きょうの おやくそく ぜんぶ できたね！ すごーい！`),
+ missionFinale:()=>same('さいごに しかけを うごかそう！'),
+ sleepCarry:()=>same(`${CHAN}、たくさん あそんだね。つづきは また あとでね。おやすみ。`),
+ freeNow:()=>same('あとは すきな ものを やっていいよ！'),
  tile:i=>same(['えずかん！','もじさがし！','かずあそび！','なまえ！','おきがえ！','しかけ！'][i])
 };
 
@@ -141,6 +152,8 @@ function allLines(){
   letters.forEach(c=>add(L.isLetter(c)));
   new Set([...NAME,...ALL.filter(w=>[...w.w].length===3).map(w=>w.w).join('')]).forEach(c=>{if(/[ぁ-ゖ]/.test(c))add(L.runFind(c));});
   add(L.runIntro());
+  ['missionStart','missionLater','missionAll','missionFinale','sleepCarry','freeNow'].forEach(k=>add(L[k]()));
+  for(let n=1;n<=7;n++)add(L.missionLeft(n));Object.keys(MNAMES).forEach(k=>{add(L.missionNext(k));add(L.missionClear(k));add(L.missionDoneSpot(k));});
   ['traceWatch','traceGo','traceNext','traceOff','traceFree'].forEach(k=>add(L[k]()));for(let i=0;i<4;i++)add(L.traceCheer(i));
   traceList().forEach(t=>{add(L.traceIntro(t.w,t.c));add(L.traceDone(t.w,t.c));});WTABS.forEach((_,i)=>add(L.wardTab(i)));
   DCOLS.forEach(c=>{add(L.shopFull(c));for(let n=1;n<=5;n++){add(L.shopA(c,n));add(L.shopB(c,n));}});
@@ -149,7 +162,7 @@ function allLines(){
   return [...out];
 }
 
-const C={NAME,CHAN,CATS,ALL,NUM,KO,ITEMS,ANIMALS,DCOLS,KOBJ,KARA,WTABS,L,kata,allLines,traceList};
+const C={MNAMES,NAME,CHAN,CATS,ALL,NUM,KO,ITEMS,ANIMALS,DCOLS,KOBJ,KARA,WTABS,L,kata,allLines,traceList};
 root.CONTENT=C;
 if(typeof module!=='undefined')module.exports=C;
 })(typeof window!=='undefined'?window:globalThis);

@@ -188,6 +188,26 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .run .fin{position:absolute;inset:0;z-index:4;display:grid;place-items:center;align-content:center;gap:4cqmin;background:#ffffffb0}
 .run .fin .total{font-size:min(30cqmin,22cqw)}
 body.solo #stage{visibility:hidden}
+/* today's promises (missions) */
+.homew{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+.homew .island{height:auto;min-height:0}
+.mbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px;padding:6px 12px;background:#fff;border-radius:999px;box-shadow:0 4px 0 #0002;margin:0 auto}
+.mbar b{color:#7a4a1f;font-size:clamp(15px,1.9vw,20px);white-space:nowrap}
+.mbar .mc{position:relative;width:clamp(44px,5.4vw,60px);height:clamp(44px,5.4vw,60px);border-radius:50%;display:grid;place-items:center;font-size:clamp(20px,2.5vw,27px);background:var(--c);border:3px solid #fff;box-shadow:0 3px 0 #0002;color:#fff;font-weight:900}
+.mbar .mc.ok::after{content:"✔";position:absolute;inset:-4px;display:grid;place-items:center;background:#4fc35acc;border-radius:50%;color:#fff;font-size:1.2em;animation:pop .4s}
+.spot .mb{position:absolute;top:-8px;right:-18px;display:flex;align-items:center;gap:4px;background:#fff;border:3px solid #ffcf2e;border-radius:999px;padding:5px 8px;box-shadow:0 3px 0 #0003;font-size:clamp(20px,2.6vw,30px);font-weight:900;line-height:1;z-index:5}
+.spot .mb i{width:clamp(15px,2vw,22px);height:clamp(15px,2vw,22px);border-radius:50%;background:#e6dccf}
+.spot .mb i.on{background:#ffb800}
+.spot.done .mb{background:#4fc35a;border-color:#fff;color:#fff}
+.spot.off .bub{filter:grayscale(.85);opacity:.55}
+.spot.off .sign{opacity:.6}
+.spot.pick .bub{animation:hop .9s infinite}
+.spot.pick .bub::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:5px solid #fff36b;animation:pulse 1s infinite}
+.clr{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:grid;justify-items:center;animation:stamp 2.2s forwards}
+.clr span{background:#4fc35a;color:#fff;font-weight:900;font-size:clamp(34px,5vw,60px);padding:6px 28px;border-radius:999px;border:6px solid #fff;box-shadow:0 6px 0 #0003;white-space:nowrap}
+.fin2{height:100%;display:grid;place-items:center;align-content:center;gap:4cqh;text-align:center}
+.fin2 .mbar{transform:scale(1.25)}
+.fin2 .total{font-size:min(15cqh,10cqw);white-space:nowrap}
 /* tracing */
 .tr{height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;justify-items:center}
 .pad{position:relative;width:min(96cqh,67cqw);aspect-ratio:1;background:#fff;border:6px solid #ffd7a8;border-radius:28px;box-shadow:0 6px 0 #0002;touch-action:none}
@@ -303,7 +323,8 @@ body.solo #stage{visibility:hidden}
 const C=window.CONTENT,{NAME,CHAN,CATS,ALL,ITEMS,ANIMALS,L}=C;
 const GOAL=6,COLORS=['#ff4b5c','#ff9a3c','#ffcf2e','#4fc35a','#3f8cff','#a06bff','#ff6fb5'];
 const store={get(k,d){try{const v=localStorage.getItem('mojiland:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mojiland:'+k,JSON.stringify(v))}catch(e){}}};
-const cfg=Object.assign({limit:10,pitch:1.4,rate:0.95,bgm:true,bgmVol:0.5},store.get('cfg',{}));
+const cfg=Object.assign({limit:30,pitch:1.4,rate:0.95,bgm:true,bgmVol:0.5,missions:5,afterAll:'sleep'},store.get('cfg',{}));
+if(!cfg.v2){cfg.limit=Math.max(cfg.limit,30);cfg.v2=1;store.set('cfg',cfg);}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a};
 const bubbly=(t,cols=COLORS)=>[...t].map((c,i)=>c===' '?' ':`<span style="color:${cols[i%cols.length]}">${c}</span>`).join('');
@@ -392,9 +413,46 @@ let parts=0,startAt=0,asleep=false,scores=store.get('scores',{}),unlocked=store.
 const BASE=['c-red','h-none','ch-none','ch-bowtie','h-nightcap','d-blue','g-none','hd-none','t-none','sh-white','gl-white'];if(!unlocked)unlocked=BASE.slice();
 BASE.forEach(id=>{if(!unlocked.includes(id))unlocked.push(id);});
 const timeUp=()=>startAt&&Date.now()-startAt>cfg.limit*60000;
+/* today's promises: a few activities picked each day (the ones played least so far come first).
+   Each needs a little done; bedtime comes when all are done (or at the time limit, and the rest waits). */
+const MNEED={zukan:4,moji:3,balloon:1,kazu:2,shop:2,name:1,trace:2};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+const mhist=store.get('mhist',{});let curAct='',cleared='';
+function planDay(){
+  let day=store.get('day',null);if(day&&day.d===today())return day;
+  const keys=Object.keys(MNEED).filter(k=>k!=='name'||NAME),n=Math.min(cfg.missions,keys.length);
+  let seed=[...today()].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  let pick=keys.map(k=>({k,s:(mhist[k]||0)+r()*0.9})).sort((a,b)=>a.s-b.s).slice(0,n).map(o=>o.k);
+  const letters=['moji','balloon','trace','name','zukan'],nums=['kazu','shop'];
+  if(n>=2&&!pick.some(k=>nums.includes(k)))pick[n-1]=rnd(nums);
+  if(n>=2&&!pick.some(k=>letters.includes(k)))pick[n-2]=rnd(['moji','trace']);
+  pick=keys.filter(k=>pick.includes(k));
+  day={d:today(),list:pick,prog:{},cel:false};store.set('day',day);return day;
+}
+let day=planDay();
+const mDone=k=>(day.prog[k]||0)>=MNEED[k];
+const allDone=()=>day.list.every(mDone);
+function tick(k){
+  if(!day.list.includes(k)||mDone(k))return;day.prog[k]=(day.prog[k]||0)+1;
+  if(mDone(k)){cleared=k;mhist[k]=(mhist[k]||0)+1;store.set('mhist',mhist);
+    const c=document.createElement('div');c.className='clr';c.innerHTML=`<span>${C.MNAMES[k]} クリア！</span>`;board.appendChild(c);setTimeout(()=>c.remove(),2300);
+    [0,0.12,0.24,0.4].forEach((t,i)=>tone([523,659,784,1047][i],0.25,'triangle',0.18,t));}
+  store.set('day',day);
+}
+function mbarHtml(){return `<div class="mbar"><b>きょうの おやくそく</b>${day.list.map(k=>{const s=SPOTS.find(x=>x.k===k);return `<span class="mc${mDone(k)?' ok':''}" style="--c:${s.c}">${s.ic}</span>`;}).join('')}</div>`;}
+function finale(){
+  day.cel=true;store.set('day',day);D.hold('idle');D.play('joy');
+  screen('ぜんぶ できた！','#4fc35a',`<div class="fin2">${mbarHtml()}<div class="total">${bubbly('ぜんぶ できた！',['#ff4b5c','#ff9a3c','#4fc35a','#3fb3ff'])}</div><button class="chunky" id="fgo">しかけを うごかす</button></div>`);
+  cheer($('.total'));sfx.bell&&sfx.bell();
+  say(L.missionAll()).then(()=>{if($('#fgo'))say(L.missionFinale());});
+  $('#fgo').onclick=()=>{sfx.pop();karakuri(cfg.afterAll!=='free');};
+}
 function drawParts(){partsEl.innerHTML=Array.from({length:GOAL},(_,i)=>`<i class="${i<parts?'on':''}" style="--c:${COLORS[i]}"></i>`).join('');}
-function addPart(){if(parts<GOAL){parts++;drawParts();}}
-function nextOr(fn){if(timeUp()){parts>0?karakuri(true):sleep();return;}if(parts>=GOAL){karakuri(false);return;}fn();}
+function addPart(){if(parts<GOAL){parts++;drawParts();}if(curAct&&curAct!=='zukan')tick(curAct);}
+function nextOr(fn){
+  if(timeUp()){parts>0?karakuri(true):sleep();return;}
+  if(cleared){if(allDone()&&!day.cel){finale();return;}if(parts>=GOAL){karakuri(false);return;}home();return;}
+  if(parts>=GOAL){karakuri(false);return;}fn();}
 const portrait=matchMedia('(max-aspect-ratio:1/1)');
 const lookPlay=()=>portrait.matches?D.look(0,-0.7):D.look(0.7,-0.2);
 let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
@@ -415,20 +473,34 @@ function cheer(el){
 /* ---------- home: the island ---------- */
 const SPOTS=[{k:'zukan',ic:'📖',c:'#ff9a3c',x:15,y:32,px:27,py:16},{k:'moji',ic:'あ',c:'#ff6fb5',x:38,y:26,px:73,py:16},{k:'balloon',ic:'🎈',c:'#3fb3ff',x:62,y:26,px:27,py:40},{k:'kazu',ic:'🍩',c:'#4fc35a',x:85,y:32,px:73,py:40},{k:'shop',ic:'🧁',c:'#ff9a3c',x:15,y:72,px:27,py:64},{k:'name',ic:'な',c:'#a06bff',x:38,y:76,px:73,py:64},{k:'trace',ic:'✏️',c:'#ff4b5c',x:62,y:76,px:27,py:87},{k:'ward',ic:'👗',c:'#3f8cff',x:85,y:72,px:73,py:87}];
 const SPOT_NAMES={trace:'なぞる',zukan:'えずかん',moji:'もじさがし',balloon:'ふうせん',kazu:'かずあそび',shop:'おみせ',name:'なまえ',ward:'おきがえ'};
+let homeSeen=false;
 function home(){
   D.hold('idle');D.setExpr('normal');lookPlay();
   const spots=SPOTS.filter(s=>s.k!=='name'||NAME);
-  screen('もじランド','var(--orange)',`<div class="island">
+  if(day.d!==today())day=planDay();
+  const free=allDone(),todo=day.list.filter(k=>!mDone(k)),pick=todo[0];
+  const badge=k=>!day.list.includes(k)?'':mDone(k)?'<span class="mb">✔</span>':`<span class="mb">${Array.from({length:MNEED[k]},(_,i)=>`<i class="${i<(day.prog[k]||0)?'on':''}"></i>`).join('')}</span>`;
+  const cls=k=>(day.list.includes(k)?(mDone(k)?' done':(k===pick?' pick':'')):(!free&&k!=='ward'?' off':''));
+  screen('もじランド','var(--orange)',`<div class="homew">${mbarHtml()}<div class="island">
     <svg viewBox="0 0 160 105" preserveAspectRatio="none" aria-hidden="true">
       <rect width="160" height="105" rx="10" fill="#34aef0"/><g stroke="#8fdcff" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M8 14 q4 -3 8 0 t8 0"/><path d="M130 92 q4 -3 8 0 t8 0"/><path d="M140 16 q4 -3 8 0"/><path d="M10 90 q4 -3 8 0"/></g>
       <ellipse cx="80" cy="56" rx="72" ry="44" fill="#ffe39a"/><ellipse cx="80" cy="54" rx="66" ry="39" fill="#62c94f"/><ellipse cx="80" cy="50" rx="58" ry="31" fill="#79d862"/>
       <g fill="#3d9b34"><circle cx="16" cy="54" r="5"/><circle cx="144" cy="54" r="5"/><circle cx="80" cy="88" r="4"/></g>
       <g fill="#ff8fc7"><circle cx="52" cy="50" r="1.6"/><circle cx="108" cy="50" r="1.6"/><circle cx="80" cy="60" r="1.6"/></g><g fill="#fff36b"><circle cx="58" cy="56" r="1.4"/><circle cx="100" cy="58" r="1.4"/></g>
     </svg>
-    ${spots.map(s=>`<div class="spot" style="--x:${s.x}%;--y:${s.y}%;--px:${s.px}%;--py:${s.py}%"><button class="bub" data-k="${s.k}" style="--c:${s.c}">${s.ic}</button><span class="sign">${SPOT_NAMES[s.k]}</span></div>`).join('')}
-  </div>`);
-  $$('.bub').forEach(b=>b.onclick=()=>{sfx.pop();({zukan:()=>zukan(0),moji:moji,balloon:balloons,kazu:kazu,shop:shop,name:nameGame,trace:()=>trace(),ward:wardrobe})[b.dataset.k]();});
-  say(L.homeAsk());
+    ${spots.map(s=>`<div class="spot${cls(s.k)}" style="--x:${s.x}%;--y:${s.y}%;--px:${s.px}%;--py:${s.py}%"><button class="bub" data-k="${s.k}" style="--c:${s.c}">${s.ic}</button>${badge(s.k)}<span class="sign">${SPOT_NAMES[s.k]}</span></div>`).join('')}
+  </div></div>`);
+  const nudge=()=>{const el=$('.spot.pick .bub');if(el){D.hold('point');D.play('nod');}};
+  $$('.bub').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+    if(!free&&k!=='ward'){
+      if(day.list.includes(k)&&mDone(k)){sfx.hmm();nudge();say(L.missionDoneSpot(k)).then(()=>{if($('.spot.pick'))say(L.missionNext(pick));});return;}
+      if(!day.list.includes(k)){sfx.hmm();nudge();say(L.missionLater()).then(()=>{if($('.spot.pick'))say(L.missionNext(pick));});return;}}
+    sfx.pop();curAct=k==='ward'?'':k;cleared='';({zukan:()=>zukan(0),moji:moji,balloon:balloons,kazu:kazu,shop:shop,name:nameGame,trace:()=>trace(),ward:wardrobe})[k]();});
+  // what the donut says on the island
+  const just=cleared;cleared='';
+  if(free){say(day.cel?L.freeNow():L.homeAsk());}
+  else{const lead=just?say(L.missionClear(just)):!homeSeen?say(L.missionStart()):Promise.resolve();homeSeen=true;
+    lead.then(()=>{if(!$('.spot.pick'))return;nudge();return say(L.missionLeft(todo.length)).then(()=>{if($('.spot.pick'))say(L.missionNext(pick));});});}
 }
 
 /* ---------- えずかん ---------- */
@@ -449,7 +521,7 @@ function openWord(w){
   D.play(rnd(['nod','joy','jump']));
   say(L.word(w)).then(()=>{if(z.isConnected)say(L.firstOf(w));});
   z.querySelectorAll('.letters .bub').forEach(b=>b.onclick=e=>{e.stopPropagation();sfx.pop();say(L.letter(b.textContent));});
-  z.querySelector('.close').onclick=()=>{sfx.pop();z.remove();if(++zukanTaps%4===0)addPart();nextOr(()=>{});};
+  z.querySelector('.close').onclick=()=>{sfx.pop();z.remove();tick('zukan');if(++zukanTaps%4===0){const a=curAct;curAct='';addPart();curAct=a;}nextOr(()=>{});};
 }
 
 /* ---------- もじさがし ---------- */
@@ -851,7 +923,7 @@ function sleep(){
   asleep=true;D.hold('idle');D.setHat('nightcap');D.setExpr('sleepy');D.look(0,-0.3);startBgm('sleep');
   screen('おやすみ','#4a4796',`<div class="night">${[[8,12],[22,30],[80,14],[90,40],[60,8],[12,60],[86,70]].map(([x,y],i)=>`<span class="tw" style="left:${x}%;top:${y}%;animation-delay:${i*0.3}s;font-size:${18+i%3*8}px">★</span>`).join('')}
     <button class="moon" id="moon" aria-label="おつきさま">🌙</button><p>おやすみ</p><small>おとなの かたへ：おつきさまを 3びょう ながおしで もういちど あそべます</small></div>`);
-  say(L.sleep());
+  say(allDone()?L.sleep():L.sleepCarry());
   longPress($('#moon'),3000,()=>{asleep=false;startAt=Date.now();D.setHat(outfit.hat);startBgm();home();});
 }
 function longPress(el,ms,fn){let t=null;el.style.setProperty('--lp',ms/1000+'s');const go=()=>{clearTimeout(t);el.classList.add('press');t=setTimeout(()=>{el.classList.remove('press');fn();},ms)},stop=()=>{clearTimeout(t);el.classList.remove('press')};
@@ -864,7 +936,10 @@ longPress(document.getElementById('adultBtn'),1500,()=>{
   const known=Object.entries(scores).filter(([,v])=>v>=3).map(([k])=>k).join(' ')||'まだ ありません';
   const vinfo=voiceMap?`録音音声（${voiceMap.credit||'VOICEVOX'}）`:(window.AndroidTTS?'端末の読み上げ':hasWS?(ttsVoice?'端末の読み上げ：'+ttsVoice.name:'日本語の読み上げが見つかりません'):'読み上げなし');
   p.innerHTML=`<h2>おとなの設定</h2>
-   <label>遊ぶ時間<select id="lim">${[5,10,15,20,30].map(m=>`<option value="${m}" ${m===cfg.limit?'selected':''}>${m}分</option>`).join('')}</select><span></span></label>
+   <label>おやくそくの数<select id="mis">${[3,4,5,6,7].map(m=>`<option value="${m}" ${m===cfg.missions?'selected':''}>${m===7?'ぜんぶ（7）':m+'こ'}</option>`).join('')}</select><span></span></label>
+   <label>ぜんぶできたら<select id="aft"><option value="sleep" ${cfg.afterAll!=='free'?'selected':''}>しかけ→おやすみ</option><option value="free" ${cfg.afterAll==='free'?'selected':''}>しかけ→すきに遊ぶ</option></select><span></span></label>
+   <label>最大の時間<select id="lim">${[15,20,30,45,60].map(m=>`<option value="${m}" ${m===cfg.limit?'selected':''}>${m}分</option>`).join('')}</select><span></span></label>
+   <div class="note">きょうのおやくそく：${day.list.map(k=>C.MNAMES[k]+(mDone(k)?'✔':` ${day.prog[k]||0}/${MNEED[k]}`)).join('、')}。おやくそくの数の変更は明日から反映されます。最大の時間を過ぎると、終わっていなくてもおやすみになります（残りはその日のうちなら続きから）。</div>
    <label>BGM<select id="bgm"><option value="1" ${cfg.bgm?'selected':''}>オン</option><option value="0" ${cfg.bgm?'':'selected'}>オフ</option></select><span></span></label>
    <label>BGMの大きさ<input type="range" id="bv" min="0.1" max="1" step="0.1" value="${cfg.bgmVol}"><span id="bvv">${cfg.bgmVol}</span></label>
    <label>声の高さ<input type="range" id="pit" min="0.5" max="2" step="0.1" value="${cfg.pitch}"><span id="pitv">${cfg.pitch}</span></label>
@@ -877,6 +952,7 @@ longPress(document.getElementById('adultBtn'),1500,()=>{
    <div class="note">筆順データ：KanjiVG（© Ulrich Apel ほか、CC BY-SA 3.0）</div>`;
   document.body.appendChild(p);const q=s=>p.querySelector(s),save=()=>store.set('cfg',cfg);
   q('#lim').onchange=e=>{cfg.limit=+e.target.value;save();};
+  q('#mis').onchange=e=>{cfg.missions=+e.target.value;save();};q('#aft').onchange=e=>{cfg.afterAll=e.target.value;save();};
   q('#bgm').onchange=e=>{cfg.bgm=e.target.value==='1';save();cfg.bgm?startBgm():stopBgm();};
   q('#bv').oninput=e=>{cfg.bgmVol=+e.target.value;q('#bvv').textContent=cfg.bgmVol;save();duck(false);};
   q('#pit').oninput=e=>{cfg.pitch=+e.target.value;q('#pitv').textContent=cfg.pitch;save();};
